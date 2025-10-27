@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>العروض الفورية - Win Win</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-purple: #6B46C1;
+            --secondary-purple: #A78BFA;
+            --accent-purple: #8B5CF6;
+            --neutral-base: #F8FAFC;
+            --text-primary: #1E293B;
+            --text-secondary: #64748B;
+            --text-light: #94A3B8;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #F8FAFC 0%, #E2E8F0 100%);
+        }
+        
+        .arabic-text {
+            font-family: 'Tajawal', sans-serif;
+        }
+        
+        .offers-bg {
+            background: linear-gradient(135deg, rgba(107, 70, 193, 0.9) 0%, rgba(139, 92, 246, 0.8) 100%),
+                        url('resources/offers-bg.jpg') center/cover;
+            height: 300px;
+        }
+        
+        .filter-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(107, 70, 193, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .product-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(107, 70, 193, 0.1);
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 30px rgba(107, 70, 193, 0.2);
+        }
+        
+        .discount-badge {
+            background: linear-gradient(135deg, #EF4444, #DC2626);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.875rem;
+        }
+        
+        .expiry-warning {
+            background: #FEF3C7;
+            color: #92400E;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+        }
+        
+        .expiry-critical {
+            background: #FEE2E2;
+            color: #991B1B;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+        }
+        
+        .filter-button {
+            background: white;
+            border: 2px solid #E2E8F0;
+            color: #64748B;
+            padding: 8px 16px;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .filter-button.active {
+            background: var(--primary-purple);
+            border-color: var(--primary-purple);
+            color: white;
+        }
+        
+        .filter-button:hover {
+            border-color: var(--primary-purple);
+            color: var(--primary-purple);
+        }
+        
+        .filter-button.active:hover {
+            color: white;
+        }
+        
+        .price-range {
+            background: linear-gradient(to right, var(--secondary-purple), var(--accent-purple));
+            height: 6px;
+            border-radius: 3px;
+        }
+        
+        .quantity-indicator {
+            background: #10B981;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.75rem;
+        }
+        
+        .quantity-low {
+            background: #F59E0B;
+        }
+        
+        .quantity-critical {
+            background: #EF4444;
+        }
+        
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+        
+        .nav-link:hover {
+            color: var(--accent-purple);
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -4px;
+            left: 0;
+            background: var(--accent-purple);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-purple), var(--accent-purple));
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(107, 70, 193, 0.3);
+        }
+        
+        .modal {
+            backdrop-filter: blur(10px);
+        }
+        
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease;
+        }
+        
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+		/* Mobile Menu Styles */
+.mobile-menu {
+    transform: translateX(100%);
+    transition: transform 0.3s ease-in-out;
+}
+
+.mobile-menu.open {
+    transform: translateX(0);
+}
+
+.menu-overlay {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.menu-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Hamburger Icon Animation */
+.hamburger-line {
+    transition: all 0.3s ease;
+}
+
+.hamburger.active .hamburger-line:nth-child(1) {
+    transform: rotate(45deg) translate(6px, 6px);
+}
+
+.hamburger.active .hamburger-line:nth-child(2) {
+    opacity: 0;
+}
+
+.hamburger.active .hamburger-line:nth-child(3) {
+    transform: rotate(-45deg) translate(6px, -6px);
+}
+    </style>
+</head>
+<body>
+    <!-- Navigation - Improved for Mobile -->
+<nav class="fixed top-0 w-full bg-white/95 backdrop-blur-md z-50 border-b border-purple-100 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+            <!-- Logo -->
+            <div class="flex items-center">
+                <a href="index.html" class="text-2xl font-bold gradient-text arabic-text">Win Win</a>
+                <div class="text-sm text-gray-500 mr-4 hidden sm:block">المنصة الذكية</div>
+            </div>
+            
+            <!-- Desktop Navigation - Hidden on Mobile -->
+            <div class="hidden md:flex space-x-8">
+                <a href="index.html" class="nav-link text-gray-700 hover:text-purple-600 arabic-text">الرئيسية</a>
+                <a href="offers.html" class="nav-link text-gray-700 hover:text-purple-600 arabic-text">العروض</a>
+                <a href="exchange.html" class="nav-link text-gray-700 hover:text-purple-600 arabic-text">التبادل</a>
+                <a href="sustainability.html" class="nav-link text-gray-700 hover:text-purple-600 arabic-text">الاستدامة</a>
+            </div>
+            
+            <!-- Desktop Login Button - Hidden on Mobile -->
+            <button class="hidden md:block btn-primary text-white px-6 py-2 rounded-full arabic-text">
+                تسجيل الدخول
+            </button>
+            
+            <!-- Mobile Menu Button -->
+            <button id="mobileMenuButton" class="md:hidden flex flex-col justify-center items-center w-8 h-8 space-y-1 hamburger">
+                <span class="hamburger-line w-6 h-0.5 bg-gray-700"></span>
+                <span class="hamburger-line w-6 h-0.5 bg-gray-700"></span>
+                <span class="hamburger-line w-6 h-0.5 bg-gray-700"></span>
+            </button>
+        </div>
+    </div>
+</nav>
+
+<!-- Mobile Menu Overlay -->
+<div id="mobileMenuOverlay" class="menu-overlay fixed inset-0 bg-black bg-opacity-50 z-40"></div>
+
+<!-- Mobile Menu -->
+<div id="mobileMenu" class="mobile-menu fixed top-0 right-0 w-80 h-full bg-white shadow-xl z-50 p-6 overflow-y-auto">
+    <div class="flex justify-between items-center mb-8">
+        <div class="text-2xl font-bold gradient-text arabic-text">Win Win</div>
+        <button id="closeMobileMenu" class="text-gray-500 hover:text-gray-700 text-2xl">
+            &times;
+        </button>
+    </div>
+    
+    <!-- Mobile Navigation Links -->
+    <div class="space-y-6 mb-8">
+        <a href="index.html" class="block text-lg font-medium text-gray-800 hover:text-purple-600 py-2 border-b border-gray-100 arabic-text">الرئيسية</a>
+        <a href="offers.html" class="block text-lg font-medium text-gray-800 hover:text-purple-600 py-2 border-b border-gray-100 arabic-text">العروض</a>
+        <a href="exchange.html" class="block text-lg font-medium text-gray-800 hover:text-purple-600 py-2 border-b border-gray-100 arabic-text">التبادل</a>
+        <a href="sustainability.html" class="block text-lg font-medium text-gray-800 hover:text-purple-600 py-2 border-b border-gray-100 arabic-text">الاستدامة</a>
+    </div>
+    
+    <!-- Mobile Login Button -->
+    <button class="w-full btn-primary text-white py-3 rounded-lg arabic-text mb-4">
+        تسجيل الدخول
+    </button>
+    
+    <!-- Additional Mobile Options -->
+    <div class="space-y-4 pt-6 border-t border-gray-200">
+        <a href="#" class="block text-gray-600 hover:text-purple-600 arabic-text">الإعدادات</a>
+        <a href="#" class="block text-gray-600 hover:text-purple-600 arabic-text">المساعدة</a>
+        <a href="#" class="block text-gray-600 hover:text-purple-600 arabic-text">عن المنصة</a>
+    </div>
+</div>
+
+    <!-- Header Section -->
+    <section class="offers-bg flex items-center justify-center mt-16">
+        <div class="text-center text-white">
+            <h1 class="text-4xl md:text-6xl font-bold mb-4 arabic-text">العروض الفورية</h1>
+            <p class="text-xl arabic-text">اختَر من أفضل الصفقات على المنتجات القريبة من الانتهاء</p>
+        </div>
+    </section>
+
+    <!-- Filters Section -->
+    <section class="py-8 bg-white">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="filter-card p-6 mb-8">
+                <h2 class="text-xl font-semibold mb-6 text-gray-800 arabic-text">فلترة النتائج</h2>
+                
+                <!-- Category Filters -->
+                <div class="mb-6">
+                    <h3 class="text-lg font-medium mb-3 text-gray-700 arabic-text">الفئات</h3>
+                    <div class="flex flex-wrap gap-3">
+                        <button class="filter-button active" data-category="all">
+                            <span class="arabic-text">الكل</span>
+                        </button>
+                        <button class="filter-button" data-category="مخبوزات">
+                            <span class="arabic-text">🍞 مخبوزات</span>
+                        </button>
+                        <button class="filter-button" data-category="ألبان">
+                            <span class="arabic-text">🥛 ألبان</span>
+                        </button>
+                        <button class="filter-button" data-category="خضروات">
+                            <span class="arabic-text">🥬 خضروات</span>
+                        </button>
+                        <button class="filter-button" data-category="صيدلية">
+                            <span class="arabic-text">💊 صيدلية</span>
+                        </button>
+                        <button class="filter-button" data-category="مطاعم">
+                            <span class="arabic-text">🍕 مطاعم</span>
+                        </button>
+                        <button class="filter-button" data-category="ملابس">
+                            <span class="arabic-text">👕 ملابس</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Price Range -->
+                <div class="mb-6">
+                    <h3 class="text-lg font-medium mb-3 text-gray-700 arabic-text">نطاق السعر</h3>
+                    <div class="flex items-center space-x-4">
+                        <div class="flex-1">
+                            <label class="block text-sm text-gray-600 mb-1 arabic-text">الحد الأدنى</label>
+                            <input type="range" id="minPrice" min="0" max="2000" value="0" class="w-full">
+                            <span id="minPriceValue" class="text-sm text-gray-600 arabic-text">0 دج</span>
+                        </div>
+                        <div class="flex-1">
+                            <label class="block text-sm text-gray-600 mb-1 arabic-text">الحد الأقصى</label>
+                            <input type="range" id="maxPrice" min="0" max="2000" value="2000" class="w-full">
+                            <span id="maxPriceValue" class="text-sm text-gray-600 arabic-text">2000 دج</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Distance Filter -->
+                <div class="mb-6">
+                    <h3 class="text-lg font-medium mb-3 text-gray-700 arabic-text">المسافة</h3>
+                    <select id="distanceFilter" class="border border-gray-300 rounded-lg px-4 py-2 arabic-text">
+                        <option value="all">الكل</option>
+                        <option value="1">أقل من 1 كم</option>
+                        <option value="2">أقل من 2 كم</option>
+                        <option value="5">أقل من 5 كم</option>
+                    </select>
+                </div>
+                
+                <!-- Sort Options -->
+                <div>
+                    <h3 class="text-lg font-medium mb-3 text-gray-700 arabic-text">ترتيب حسب</h3>
+                    <select id="sortFilter" class="border border-gray-300 rounded-lg px-4 py-2 arabic-text">
+                        <option value="discount">نسبة التخفيض</option>
+                        <option value="price">السعر الأقل</option>
+                        <option value="distance">الأقرب</option>
+                        <option value="expiry">تاريخ الانتهاء</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Products Grid -->
+    <section class="py-8 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-2xl font-bold text-gray-800 arabic-text">العروض المتاحة</h2>
+                <div class="text-gray-600 arabic-text">
+                    <span id="resultsCount">6</span> عرض متاح
+                </div>
+            </div>
+            
+            <div id="productsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Products will be loaded here -->
+            </div>
+            
+            <!-- Load More Button -->
+            <div class="text-center mt-12">
+                <button id="loadMoreBtn" class="btn-primary text-white px-8 py-3 rounded-full arabic-text">
+                    تحميل المزيد
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Product Details Modal -->
+    <div id="productModal" class="fixed inset-0 bg-black bg-opacity-50 modal hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-96 overflow-y-auto">
+            <div id="modalContent">
+                <!-- Modal content will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="text-center">
+                <div class="text-3xl font-bold gradient-text mb-4 arabic-text">Win Win</div>
+                <p class="text-gray-400 mb-6 arabic-text">المنصة الذكية لمكافحة الهدر وتحقيق الاستدامة</p>
+                <div class="border-t border-gray-800 pt-6">
+                    <p class="text-gray-500 arabic-text">© 2025 Win Win Platform. جميع الحقوق محفوظة.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="main.js"></script>
+    <script>
+        // Offers page specific functionality
+        let currentProducts = [];
+        let filteredProducts = [];
+        let currentCategory = 'all';
+        let currentSort = 'discount';
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            loadProducts();
+            initializeFilters();
+            initializePriceRange();
+        });
+        
+        function loadProducts() {
+            currentProducts = window.WinWinPlatform.sampleProducts;
+            filteredProducts = [...currentProducts];
+            renderProducts();
+        }
+        
+        function initializeFilters() {
+            // Category filters
+            const categoryButtons = document.querySelectorAll('.filter-button');
+            categoryButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    categoryButtons.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    currentCategory = this.dataset.category;
+                    filterProducts();
+                });
+            });
+            
+            // Distance filter
+            document.getElementById('distanceFilter').addEventListener('change', filterProducts);
+            
+            // Sort filter
+            document.getElementById('sortFilter').addEventListener('change', function() {
+                currentSort = this.value;
+                filterProducts();
+            });
+        }
+        
+        function initializePriceRange() {
+            const minPriceSlider = document.getElementById('minPrice');
+            const maxPriceSlider = document.getElementById('maxPrice');
+            const minPriceValue = document.getElementById('minPriceValue');
+            const maxPriceValue = document.getElementById('maxPriceValue');
+            
+            minPriceSlider.addEventListener('input', function() {
+                minPriceValue.textContent = this.value + ' دج';
+                filterProducts();
+            });
+            
+            maxPriceSlider.addEventListener('input', function() {
+                maxPriceValue.textContent = this.value + ' دج';
+                filterProducts();
+            });
+        }
+        
+        function filterProducts() {
+            const minPrice = parseInt(document.getElementById('minPrice').value);
+            const maxPrice = parseInt(document.getElementById('maxPrice').value);
+            const distanceFilter = document.getElementById('distanceFilter').value;
+            
+            filteredProducts = currentProducts.filter(product => {
+                // Category filter
+                if (currentCategory !== 'all' && product.category !== currentCategory) {
+                    return false;
+                }
+                
+                // Price filter
+                if (product.discountedPrice < minPrice || product.discountedPrice > maxPrice) {
+                    return false;
+                }
+                
+                // Distance filter
+                if (distanceFilter !== 'all') {
+                    const distance = parseFloat(product.distance);
+                    if (distance > parseFloat(distanceFilter)) {
+                        return false;
+                    }
+                }
+                
+                return true;
+            });
+            
+            // Sort products
+            sortProducts();
+            renderProducts();
+        }
+        
+        function sortProducts() {
+            filteredProducts.sort((a, b) => {
+                switch (currentSort) {
+                    case 'discount':
+                        return b.discount - a.discount;
+                    case 'price':
+                        return a.discountedPrice - b.discountedPrice;
+                    case 'distance':
+                        return parseFloat(a.distance) - parseFloat(b.distance);
+                    case 'expiry':
+                        return new Date(a.expiryDate) - new Date(b.expiryDate);
+                    default:
+                        return 0;
+                }
+            });
+        }
+        
+        function renderProducts() {
+            const grid = document.getElementById('productsGrid');
+            const resultsCount = document.getElementById('resultsCount');
+            
+            resultsCount.textContent = filteredProducts.length;
+            
+            grid.innerHTML = filteredProducts.map(product => {
+                const daysUntilExpiry = window.WinWinPlatform.getDaysUntilExpiry(product.expiryDate);
+                const expiryClass = daysUntilExpiry <= 1 ? 'expiry-critical' : 
+                                  daysUntilExpiry <= 3 ? 'expiry-warning' : '';
+                const expiryText = daysUntilExpiry <= 1 ? 'ينتهي اليوم' : 
+                                 daysUntilExpiry <= 3 ? `ينتهي خلال ${daysUntilExpiry} أيام` : 
+                                 `ينتهي في ${window.WinWinPlatform.formatDate(product.expiryDate)}`;
+                
+                const quantityClass = product.quantity <= 5 ? 'quantity-critical' :
+                                    product.quantity <= 10 ? 'quantity-low' : '';
+                
+                return `
+                    <div class="product-card reveal" onclick="showProductDetails(${product.id})">
+                        <div class="relative">
+                            <div class="text-6xl text-center py-8 bg-gradient-to-br from-purple-50 to-purple-100">
+                                ${product.image}
+                            </div>
+                            <div class="absolute top-4 left-4">
+                                <span class="discount-badge">${product.discount}% خصم</span>
+                            </div>
+                            <div class="absolute top-4 right-4">
+                                <span class="quantity-indicator ${quantityClass}">${product.quantity} متاح</span>
+                            </div>
+                        </div>
+                        
+                        <div class="p-6">
+                            <div class="flex justify-between items-start mb-2">
+                                <h3 class="text-lg font-semibold text-gray-800 arabic-text">${product.name}</h3>
+                                <div class="flex items-center text-sm text-gray-500">
+                                    <span class="mr-1">⭐</span>
+                                    <span>${product.rating}</span>
+                                </div>
+                            </div>
+                            
+                            <p class="text-sm text-gray-600 mb-3 arabic-text">${product.store}</p>
+                            
+                            <div class="flex items-center justify-between mb-3">
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-2xl font-bold text-purple-600">${product.discountedPrice} دج</span>
+                                    <span class="text-lg text-gray-400 line-through">${product.originalPrice} دج</span>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="flex items-center text-sm text-gray-500">
+                                    <span class="mr-1">📍</span>
+                                    <span class="arabic-text">${product.distance}</span>
+                                </div>
+                                <span class="${expiryClass} arabic-text">${expiryText}</span>
+                            </div>
+                            
+                            <button class="w-full btn-primary text-white py-2 rounded-lg arabic-text">
+                                احصل على العرض
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            // Trigger reveal animation
+            setTimeout(() => {
+                const cards = document.querySelectorAll('.product-card');
+                cards.forEach((card, index) => {
+                    setTimeout(() => {
+                        card.classList.add('active');
+                    }, index * 100);
+                });
+            }, 100);
+        }
+        
+        function showProductDetails(productId) {
+            const product = currentProducts.find(p => p.id === productId);
+            if (!product) return;
+            
+            const modal = document.getElementById('productModal');
+            const modalContent = document.getElementById('modalContent');
+            
+            const daysUntilExpiry = window.WinWinPlatform.getDaysUntilExpiry(product.expiryDate);
+            
+            modalContent.innerHTML = `
+                <div class="p-6">
+                    <div class="flex justify-between items-start mb-4">
+                        <h2 class="text-2xl font-bold text-gray-800 arabic-text">${product.name}</h2>
+                        <button onclick="closeProductModal()" class="text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <div class="text-8xl text-center py-8 bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg mb-4">
+                                ${product.image}
+                            </div>
+                            
+                            <div class="space-y-3">
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600 arabic-text">المتجر:</span>
+                                    <span class="font-semibold arabic-text">${product.store}</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600 arabic-text">التقييم:</span>
+                                    <span class="flex items-center">
+                                        <span class="mr-1">⭐</span>
+                                        <span>${product.rating}</span>
+                                    </span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600 arabic-text">المسافة:</span>
+                                    <span class="arabic-text">${product.distance}</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600 arabic-text">الكمية المتاحة:</span>
+                                    <span class="font-semibold">${product.quantity} قطعة</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="bg-purple-50 p-4 rounded-lg mb-4">
+                                <h3 class="text-lg font-semibold text-purple-800 mb-2 arabic-text">تفاصيل العرض</h3>
+                                <div class="space-y-2">
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-600 arabic-text">السعر الأصلي:</span>
+                                        <span class="line-through">${product.originalPrice} دج</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-600 arabic-text">نسبة التخفيض:</span>
+                                        <span class="font-semibold text-red-600">${product.discount}%</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-600 arabic-text">السعر بعد الخصم:</span>
+                                        <span class="text-2xl font-bold text-purple-600">${product.discountedPrice} دج</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-yellow-50 p-4 rounded-lg mb-4">
+                                <h3 class="text-lg font-semibold text-yellow-800 mb-2 arabic-text">تاريخ الانتهاء</h3>
+                                <p class="text-yellow-700 arabic-text">
+                                    ${daysUntilExpiry <= 1 ? 'ينتهي اليوم' : 
+                                      daysUntilExpiry <= 3 ? `ينتهي خلال ${daysUntilExpiry} أيام` : 
+                                      `ينتهي في ${window.WinWinPlatform.formatDate(product.expiryDate)}`}
+                                </p>
+                            </div>
+                            
+                            <div class="space-y-3">
+                                <button class="w-full btn-primary text-white py-3 rounded-lg arabic-text">
+                                    احصل على العرض الآن
+                                </button>
+                                <button class="w-full border-2 border-purple-600 text-purple-600 py-3 rounded-lg hover:bg-purple-50 transition-colors arabic-text">
+                                    أضف إلى المفضلة
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        
+        function closeProductModal() {
+            const modal = document.getElementById('productModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+        
+        // Close modal on backdrop click
+        document.getElementById('productModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeProductModal();
+            }
+        });
+        
+        // Load more functionality
+        document.getElementById('loadMoreBtn').addEventListener('click', function() {
+            // Simulate loading more products
+            window.WinWinPlatform.showNotification('جاري تحميل المزيد من العروض...', 'info');
+            
+            setTimeout(() => {
+                window.WinWinPlatform.showNotification('تم تحميل 6 عروض جديدة!', 'success');
+            }, 1500);
+        });
+    </script>
+	<script>
+    // Mobile Menu Functionality
+    document.addEventListener('DOMContentLoaded', function() {
+        const mobileMenuButton = document.getElementById('mobileMenuButton');
+        const closeMobileMenu = document.getElementById('closeMobileMenu');
+        const mobileMenu = document.getElementById('mobileMenu');
+        const mobileMenuOverlay = document.getElementById('mobileMenuOverlay');
+        const hamburger = document.querySelector('.hamburger');
+        
+        function toggleMobileMenu() {
+            mobileMenu.classList.toggle('open');
+            mobileMenuOverlay.classList.toggle('active');
+            hamburger.classList.toggle('active');
+            document.body.style.overflow = mobileMenu.classList.contains('open') ? 'hidden' : '';
+        }
+        
+        mobileMenuButton.addEventListener('click', toggleMobileMenu);
+        closeMobileMenu.addEventListener('click', toggleMobileMenu);
+        mobileMenuOverlay.addEventListener('click', toggleMobileMenu);
+        
+        // Close menu when clicking on links (optional)
+        const mobileLinks = mobileMenu.querySelectorAll('a');
+        mobileLinks.forEach(link => {
+            link.addEventListener('click', toggleMobileMenu);
+        });
+        
+        // Handle window resize
+        window.addEventListener('resize', function() {
+            if (window.innerWidth >= 768) {
+                mobileMenu.classList.remove('open');
+                mobileMenuOverlay.classList.remove('active');
+                hamburger.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        });
+    });
+</script>
+</body>
+</html>

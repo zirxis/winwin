@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الاستدامة وإعادة التدوير - Win Win</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-purple: #6B46C1;
+            --secondary-purple: #A78BFA;
+            --accent-purple: #8B5CF6;
+            --neutral-base: #F8FAFC;
+            --text-primary: #1E293B;
+            --text-secondary: #64748B;
+            --text-light: #94A3B8;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #F8FAFC 0%, #E2E8F0 100%);
+        }
+        
+        .arabic-text {
+            font-family: 'Tajawal', sans-serif;
+        }
+        
+        .sustainability-bg {
+            background: linear-gradient(135deg, rgba(107, 70, 193, 0.9) 0%, rgba(139, 92, 246, 0.8) 100%),
+                        url('resources/sustainability.jpg') center/cover;
+            height: 300px;
+        }
+        
+        .impact-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(107, 70, 193, 0.1);
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+        
+        .impact-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 30px rgba(107, 70, 193, 0.2);
+        }
+        
+        .center-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(107, 70, 193, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .center-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(107, 70, 193, 0.2);
+        }
+        
+        .achievement-badge {
+            background: linear-gradient(135deg, #F59E0B, #D97706);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+        
+        .progress-bar {
+            background: #E2E8F0;
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            background: linear-gradient(135deg, var(--primary-purple), var(--accent-purple));
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+        
+        .waste-type {
+            background: white;
+            border: 2px solid #E2E8F0;
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .waste-type.active {
+            border-color: var(--primary-purple);
+            background: #F3E8FF;
+        }
+        
+        .waste-type:hover {
+            border-color: var(--primary-purple);
+        }
+        
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+        
+        .nav-link:hover {
+            color: var(--accent-purple);
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -4px;
+            left: 0;
+            background: var(--accent-purple);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-purple), var(--accent-purple));
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(107, 70, 193, 0.3);
+        }
+        
+        .leaflet-container {
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(107, 70, 193, 0.1);
+        }
+        
+        .custom-marker {
+            background: var(--primary-purple);
+            color: white;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            border: 3px solid white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease;
+        }
+        
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .modal {
+            backdrop-filter: blur(10px);
+        }
+        
+        .educational-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(107, 70, 193, 0.1);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .educational-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 30px rgba(107, 70, 193, 0.2);
+        }
+		/* Mobile Menu Styles */
+.mobile-menu {
+    transform: translateX(100%);
+    transition: transform 0.3s ease-in-out;
+}
+
+.mobile-menu.open {
+    transform: translateX(0);
+}
+
+.menu-overlay {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.menu-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Hamburger Icon Animation */
+.hamburger-line {
+    transition: all 0.3s ease;
+}
+
+.hamburger.active .hamburger-line:nth-child(1) {
+    transform: rotate(45deg) translate(6px, 6px);
+}
+
+.hamburger.active .hamburger-line:nth-child(2) {
+    opacity: 0;
+}
+
+.hamburger.active .hamburger-line:nth-child(3) {
+    transform: rotate(-45deg) translate(6px, -6px);
+}
+    </style>
+</head>
+<body>
+    <!-- Navigation - Improved for Mobile -->
+<nav class="fixed top-0 w-full bg-white/95 backdrop-blur-md z-50 border-b border-purple-100 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+            <!-- Logo -->
+            <div class="flex items-center">
+                <a href="index.html" class="text-2xl font-bold gradient-text arabic-text">Win Win</a>
+                <div class="text-sm text-gray-500 mr-4 hidden sm:block">المنصة الذكية</div>
+            </div>
+            
+            <!-- Desktop Navigation - Hidden on Mobile -->
+            <div class="hidden md:flex space-x-8">
+                <a href="index.html" class="nav-link text-gray-700 hover:text-purple-600 arabic-text">الرئيسية</a>
+                <a href="offers.html" class="nav-link text-gray-700 hover:text-purple-600 arabic-text">العروض</a>
+                <a href="exchange.html" class="nav-link text-gray-700 hover:text-purple-600 arabic-text">التبادل</a>
+                <a href="sustainability.html" class="nav-link text-gray-700 hover:text-purple-600 arabic-text">الاستدامة</a>
+            </div>
+            
+            <!-- Desktop Login Button - Hidden on Mobile -->
+            <button class="hidden md:block btn-primary text-white px-6 py-2 rounded-full arabic-text">
+                تسجيل الدخول
+            </button>
+            
+            <!-- Mobile Menu Button -->
+            <button id="mobileMenuButton" class="md:hidden flex flex-col justify-center items-center w-8 h-8 space-y-1 hamburger">
+                <span class="hamburger-line w-6 h-0.5 bg-gray-700"></span>
+                <span class="hamburger-line w-6 h-0.5 bg-gray-700"></span>
+                <span class="hamburger-line w-6 h-0.5 bg-gray-700"></span>
+            </button>
+        </div>
+    </div>
+</nav>
+
+<!-- Mobile Menu Overlay -->
+<div id="mobileMenuOverlay" class="menu-overlay fixed inset-0 bg-black bg-opacity-50 z-40"></div>
+
+<!-- Mobile Menu -->
+<div id="mobileMenu" class="mobile-menu fixed top-0 right-0 w-80 h-full bg-white shadow-xl z-50 p-6 overflow-y-auto">
+    <div class="flex justify-between items-center mb-8">
+        <div class="text-2xl font-bold gradient-text arabic-text">Win Win</div>
+        <button id="closeMobileMenu" class="text-gray-500 hover:text-gray-700 text-2xl">
+            &times;
+        </button>
+    </div>
+    
+    <!-- Mobile Navigation Links -->
+    <div class="space-y-6 mb-8">
+        <a href="index.html" class="block text-lg font-medium text-gray-800 hover:text-purple-600 py-2 border-b border-gray-100 arabic-text">الرئيسية</a>
+        <a href="offers.html" class="block text-lg font-medium text-gray-800 hover:text-purple-600 py-2 border-b border-gray-100 arabic-text">العروض</a>
+        <a href="exchange.html" class="block text-lg font-medium text-gray-800 hover:text-purple-600 py-2 border-b border-gray-100 arabic-text">التبادل</a>
+        <a href="sustainability.html" class="block text-lg font-medium text-gray-800 hover:text-purple-600 py-2 border-b border-gray-100 arabic-text">الاستدامة</a>
+    </div>
+    
+    <!-- Mobile Login Button -->
+    <button class="w-full btn-primary text-white py-3 rounded-lg arabic-text mb-4">
+        تسجيل الدخول
+    </button>
+    
+    <!-- Additional Mobile Options -->
+    <div class="space-y-4 pt-6 border-t border-gray-200">
+        <a href="#" class="block text-gray-600 hover:text-purple-600 arabic-text">الإعدادات</a>
+        <a href="#" class="block text-gray-600 hover:text-purple-600 arabic-text">المساعدة</a>
+        <a href="#" class="block text-gray-600 hover:text-purple-600 arabic-text">عن المنصة</a>
+    </div>
+</div>
+
+    <!-- Header Section -->
+    <section class="sustainability-bg flex items-center justify-center mt-16">
+        <div class="text-center text-white">
+            <h1 class="text-4xl md:text-6xl font-bold mb-4 arabic-text">الاستدامة وإعادة التدوير</h1>
+            <p class="text-xl arabic-text">شارك في حماية البيئة وابنِ مستقبلاً مستداماً</p>
+        </div>
+    </section>
+
+    <!-- Impact Dashboard -->
+    <section class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="text-center mb-16 reveal">
+                <h2 class="text-4xl font-bold text-gray-800 mb-4 arabic-text">لوحة الأثر البيئي</h2>
+                <p class="text-xl text-gray-600 arabic-text">تابع مساهمتك في الاستدامة</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+                <div class="impact-card p-6 text-center reveal">
+                    <div class="text-4xl mb-4">🌱</div>
+                    <div class="text-3xl font-bold text-purple-600 mb-2">2.5</div>
+                    <p class="text-gray-600 arabic-text">أشجار مزروعة</p>
+                </div>
+                
+                <div class="impact-card p-6 text-center reveal">
+                    <div class="text-4xl mb-4">♻️</div>
+                    <div class="text-3xl font-bold text-purple-600 mb-2">150</div>
+                    <p class="text-gray-600 arabic-text">كغ مواد معاد تدويرها</p>
+                </div>
+                
+                <div class="impact-card p-6 text-center reveal">
+                    <div class="text-4xl mb-4">⚡</div>
+                    <div class="text-3xl font-bold text-purple-600 mb-2">75</div>
+                    <p class="text-gray-600 arabic-text">كغ انبعاثات CO2 المقللة</p>
+                </div>
+                
+                <div class="impact-card p-6 text-center reveal">
+                    <div class="text-4xl mb-4">🏆</div>
+                    <div class="text-3xl font-bold text-purple-600 mb-2">12</div>
+                    <p class="text-gray-600 arabic-text">إنجاز مستحق</p>
+                </div>
+            </div>
+            
+            <!-- Progress Tracking -->
+            <div class="bg-gradient-to-r from-purple-50 to-purple-100 rounded-2xl p-8 reveal">
+                <h3 class="text-2xl font-bold text-gray-800 mb-6 arabic-text">تقدمك نحو الاستدامة</h3>
+                <div class="space-y-6">
+                    <div>
+                        <div class="flex justify-between mb-2">
+                            <span class="text-gray-700 arabic-text">إعادة التدوير</span>
+                            <span class="text-purple-600 font-semibold">75%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 75%"></div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div class="flex justify-between mb-2">
+                            <span class="text-gray-700 arabic-text">تقليل الهدر</span>
+                            <span class="text-purple-600 font-semibold">60%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 60%"></div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div class="flex justify-between mb-2">
+                            <span class="text-gray-700 arabic-text">المسؤولية المجتمعية</span>
+                            <span class="text-purple-600 font-semibold">85%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 85%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Recycling Centers Map -->
+    <section class="py-20 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="text-center mb-16 reveal">
+                <h2 class="text-4xl font-bold text-gray-800 mb-4 arabic-text">مراكز إعادة التدوير</h2>
+                <p class="text-xl text-gray-600 arabic-text">اعثر على أقرب مركز لإعادة التدوير</p>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Map -->
+                <div class="lg:col-span-2 reveal">
+                    <div id="recyclingMap" style="height: 500px;" class="rounded-2xl overflow-hidden"></div>
+                </div>
+                
+                <!-- Center List -->
+                <div class="reveal">
+                    <h3 class="text-xl font-semibold mb-6 text-gray-800 arabic-text">المراكز القريبة</h3>
+                    <div id="centerList" class="space-y-4">
+                        <!-- Centers will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Waste Types -->
+    <section class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="text-center mb-16 reveal">
+                <h2 class="text-4xl font-bold text-gray-800 mb-4 arabic-text">أنواع النفايات</h2>
+                <p class="text-xl text-gray-600 arabic-text">اختر نوع النفايات للعثور على مراكز التدوير المناسبة</p>
+            </div>
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4 mb-12">
+                <div class="waste-type active" data-type="all">
+                    <div class="text-3xl mb-2">♻️</div>
+                    <p class="text-sm font-medium arabic-text">الكل</p>
+                </div>
+                <div class="waste-type" data-type="electronics">
+                    <div class="text-3xl mb-2">💻</div>
+                    <p class="text-sm font-medium arabic-text">إلكترونيات</p>
+                </div>
+                <div class="waste-type" data-type="paper">
+                    <div class="text-3xl mb-2">📄</div>
+                    <p class="text-sm font-medium arabic-text">ورق</p>
+                </div>
+                <div class="waste-type" data-type="plastic">
+                    <div class="text-3xl mb-2">🍼</div>
+                    <p class="text-sm font-medium arabic-text">بلاستيك</p>
+                </div>
+                <div class="waste-type" data-type="glass">
+                    <div class="text-3xl mb-2">🍾</div>
+                    <p class="text-sm font-medium arabic-text">زجاج</p>
+                </div>
+                <div class="waste-type" data-type="metal">
+                    <div class="text-3xl mb-2">🔩</div>
+                    <p class="text-sm font-medium arabic-text">معادن</p>
+                </div>
+                <div class="waste-type" data-type="clothes">
+                    <div class="text-3xl mb-2">👕</div>
+                    <p class="text-sm font-medium arabic-text">ملابس</p>
+                </div>
+                <div class="waste-type" data-type="furniture">
+                    <div class="text-3xl mb-2">🪑</div>
+                    <p class="text-sm font-medium arabic-text">أثاث</p>
+                </div>
+            </div>
+            
+            <!-- Environmental Impact Chart -->
+            <div class="bg-white rounded-2xl p-8 shadow-lg reveal">
+                <h3 class="text-2xl font-bold text-gray-800 mb-6 arabic-text">تأثيرك البيئي</h3>
+                <div id="environmentalChart" style="height: 400px;"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Achievements -->
+    <section class="py-20 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="text-center mb-16 reveal">
+                <h2 class="text-4xl font-bold text-gray-800 mb-4 arabic-text">إنجازاتك</h2>
+                <p class="text-xl text-gray-600 arabic-text">مكافآتك للمساهمة في الاستدامة</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="impact-card p-6 text-center reveal">
+                    <div class="text-6xl mb-4">🌟</div>
+                    <h3 class="text-lg font-semibold mb-2 text-gray-800 arabic-text">مبتدئ الاستدامة</h3>
+                    <p class="text-gray-600 mb-4 arabic-text">أكمل أول عملية إعادة تدوير</p>
+                    <span class="achievement-badge">مكتسب</span>
+                </div>
+                
+                <div class="impact-card p-6 text-center reveal">
+                    <div class="text-6xl mb-4">🌍</div>
+                    <h3 class="text-lg font-semibold mb-2 text-gray-800 arabic-text">حامي البيئة</h3>
+                    <p class="text-gray-600 mb-4 arabic-text">ساهم في تقليل 100 كغ من النفايات</p>
+                    <span class="achievement-badge">مكتسب</span>
+                </div>
+                
+                <div class="impact-card p-6 text-center reveal">
+                    <div class="text-6xl mb-4">🏅</div>
+                    <h3 class="text-lg font-semibold mb-2 text-gray-800 arabic-text">بطل المجتمع</h3>
+                    <p class="text-gray-600 mb-4 arabic-text">شارك في 10 أنشطة مجتمعية</p>
+                    <div class="progress-bar mb-2">
+                        <div class="progress-fill" style="width: 70%"></div>
+                    </div>
+                    <span class="text-sm text-gray-500 arabic-text">7/10</span>
+                </div>
+                
+                <div class="impact-card p-6 text-center reveal">
+                    <div class="text-6xl mb-4">🎯</div>
+                    <h3 class="text-lg font-semibold mb-2 text-gray-800 arabic-text">مستدام متقدم</h3>
+                    <p class="text-gray-600 mb-4 arabic-text">حقق 30 يوماً متتالياً من الاستدامة</p>
+                    <div class="progress-bar mb-2">
+                        <div class="progress-fill" style="width: 40%"></div>
+                    </div>
+                    <span class="text-sm text-gray-500 arabic-text">12/30</span>
+                </div>
+                
+                <div class="impact-card p-6 text-center reveal">
+                    <div class="text-6xl mb-4">💎</div>
+                    <h3 class="text-lg font-semibold mb-2 text-gray-800 arabic-text">سفير الاستدامة</h3>
+                    <p class="text-gray-600 mb-4 arabic-text">دعوة 50 صديق للمنصة</p>
+                    <div class="progress-bar mb-2">
+                        <div class="progress-fill" style="width: 60%"></div>
+                    </div>
+                    <span class="text-sm text-gray-500 arabic-text">30/50</span>
+                </div>
+                
+                <div class="impact-card p-6 text-center reveal">
+                    <div class="text-6xl mb-4">👑</div>
+                    <h3 class="text-lg font-semibold mb-2 text-gray-800 arabic-text">أسطورة الاستدامة</h3>
+                    <p class="text-gray-600 mb-4 arabic-text">حقق أعلى مستوى في جميع المجالات</p>
+                    <div class="progress-bar mb-2">
+                        <div class="progress-fill" style="width: 25%"></div>
+                    </div>
+                    <span class="text-sm text-gray-500 arabic-text">قيد التقدم</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Educational Content -->
+    <section class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="text-center mb-16 reveal">
+                <h2 class="text-4xl font-bold text-gray-800 mb-4 arabic-text">محتوى تعليمي</h2>
+                <p class="text-xl text-gray-600 arabic-text">تعلم كيف تساهم في الاستدامة</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="educational-card reveal">
+                    <div class="h-48 bg-gradient-to-br from-green-400 to-green-600 flex items-center justify-center">
+                        <div class="text-6xl text-white">♻️</div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold mb-3 text-gray-800 arabic-text">كيف تبدأ إعادة التدوير؟</h3>
+                        <p class="text-gray-600 mb-4 arabic-text">دليل مبتدئي لفرز النفايات وإعادة التدوير الصحيح</p>
+                        <button class="text-purple-600 hover:text-purple-800 font-medium arabic-text" onclick="showEducationalContent('recycling')">
+                            اقرأ المزيد →
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="educational-card reveal">
+                    <div class="h-48 bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center">
+                        <div class="text-6xl text-white">🌍</div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold mb-3 text-gray-800 arabic-text">تأثيرك على البيئة</h3>
+                        <p class="text-gray-600 mb-4 arabic-text">فهم كيف تؤثر أفعالك اليومية على كوكبنا</p>
+                        <button class="text-purple-600 hover:text-purple-800 font-medium arabic-text" onclick="showEducationalContent('impact')">
+                            اقرأ المزيد →
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="educational-card reveal">
+                    <div class="h-48 bg-gradient-to-br from-purple-400 to-purple-600 flex items-center justify-center">
+                        <div class="text-6xl text-white">👥</div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold mb-3 text-gray-800 arabic-text">بناء مجتمع مستدام</h3>
+                        <p class="text-gray-600 mb-4 arabic-text">كيف تشجع الآخرين على اعتماد نمط حياة مستدام</p>
+                        <button class="text-purple-600 hover:text-purple-800 font-medium arabic-text" onclick="showEducationalContent('community')">
+                            اقرأ المزيد →
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="text-center">
+                <div class="text-3xl font-bold gradient-text mb-4 arabic-text">Win Win</div>
+                <p class="text-gray-400 mb-6 arabic-text">المنصة الذكية لمكافحة الهدر وتحقيق الاستدامة</p>
+                <div class="border-t border-gray-800 pt-6">
+                    <p class="text-gray-500 arabic-text">© 2025 Win Win Platform. جميع الحقوق محفوظة.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="main.js"></script>
+    <script>
+        // Sustainability page specific functionality
+        let map;
+        let currentWasteType = 'all';
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeMap();
+            loadRecyclingCenters();
+            initializeWasteTypes();
+            initEnvironmentalChart();
+        });
+        
+        function initializeMap() {
+            // Initialize map centered on Algeria
+            map = L.map('recyclingMap').setView([36.7783, 3.0588], 10);
+            
+            // Add tile layer
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(map);
+            
+            // Add custom markers for recycling centers
+            const centers = window.WinWinPlatform.recyclingCenters;
+            centers.forEach(center => {
+                const marker = L.marker([center.lat, center.lng]).addTo(map);
+                marker.bindPopup(`
+                    <div class="text-right">
+                        <h3 class="font-semibold arabic-text">${center.name}</h3>
+                        <p class="text-sm text-gray-600 arabic-text">الأنواع: ${center.types.join(', ')}</p>
+                        <p class="text-sm text-gray-600 arabic-text">الساعات: ${center.hours}</p>
+                        <p class="text-sm text-gray-600 arabic-text">الهاتف: ${center.phone}</p>
+                        <button onclick="getDirections(${center.lat}, ${center.lng})" class="mt-2 bg-purple-600 text-white px-3 py-1 rounded text-sm arabic-text">
+                            احصل على الاتجاهات
+                        </button>
+                    </div>
+                `);
+            });
+        }
+        
+        function loadRecyclingCenters() {
+            const centers = window.WinWinPlatform.recyclingCenters;
+            const centerList = document.getElementById('centerList');
+            
+            centerList.innerHTML = centers.map(center => `
+                <div class="center-card p-4" onclick="focusOnCenter(${center.lat}, ${center.lng})">
+                    <h4 class="font-semibold text-gray-800 mb-2 arabic-text">${center.name}</h4>
+                    <div class="space-y-1 text-sm text-gray-600">
+                        <p class="arabic-text">📍 ${center.types.join(', ')}</p>
+                        <p class="arabic-text">⏰ ${center.hours}</p>
+                        <p class="arabic-text">📞 ${center.phone}</p>
+                    </div>
+                    <div class="mt-3">
+                        <span class="text-xs bg-purple-100 text-purple-800 px-2 py-1 rounded arabic-text">
+                            ${calculateDistance(36.7783, 3.0588, center.lat, center.lng)} كم
+                        </span>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function initializeWasteTypes() {
+            const wasteTypes = document.querySelectorAll('.waste-type');
+            wasteTypes.forEach(type => {
+                type.addEventListener('click', function() {
+                    wasteTypes.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    currentWasteType = this.dataset.type;
+                    filterCentersByWasteType();
+                });
+            });
+        }
+        
+        function filterCentersByWasteType() {
+            if (currentWasteType === 'all') {
+                loadRecyclingCenters();
+                return;
+            }
+            
+            const centers = window.WinWinPlatform.recyclingCenters.filter(center => 
+                center.types.some(type => type.toLowerCase().includes(currentWasteType.toLowerCase()))
+            );
+            
+            const centerList = document.getElementById('centerList');
+            centerList.innerHTML = centers.map(center => `
+                <div class="center-card p-4" onclick="focusOnCenter(${center.lat}, ${center.lng})">
+                    <h4 class="font-semibold text-gray-800 mb-2 arabic-text">${center.name}</h4>
+                    <div class="space-y-1 text-sm text-gray-600">
+                        <p class="arabic-text">📍 ${center.types.join(', ')}</p>
+                        <p class="arabic-text">⏰ ${center.hours}</p>
+                        <p class="arabic-text">📞 ${center.phone}</p>
+                    </div>
+                    <div class="mt-3">
+                        <span class="text-xs bg-purple-100 text-purple-800 px-2 py-1 rounded arabic-text">
+                            ${calculateDistance(36.7783, 3.0588, center.lat, center.lng)} كم
+                        </span>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function focusOnCenter(lat, lng) {
+            map.setView([lat, lng], 15);
+        }
+        
+        function getDirections(lat, lng) {
+            const url = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
+            window.open(url, '_blank');
+        }
+        
+        function calculateDistance(lat1, lon1, lat2, lon2) {
+            const R = 6371; // Earth's radius in km
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                      Math.sin(dLon/2) * Math.sin(dLon/2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+            return (R * c).toFixed(1);
+        }
+        
+        function initEnvironmentalChart() {
+            const chartElement = document.getElementById('environmentalChart');
+            if (!chartElement) return;
+            
+            const chart = echarts.init(chartElement);
+            
+            const option = {
+                title: {
+                    text: 'تأثيرك البيئي الشهري',
+                    left: 'center',
+                    textStyle: {
+                        fontSize: 18,
+                        fontWeight: 'bold',
+                        color: '#1E293B'
+                    }
+                },
+                tooltip: {
+                    trigger: 'axis',
+                    backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                    borderColor: '#6B46C1',
+                    borderWidth: 1,
+                    textStyle: {
+                        color: '#1E293B'
+                    }
+                },
+                legend: {
+                    data: ['النفايات المُقللة', 'الطاقة المُوفررة', 'CO2 المُقلل'],
+                    bottom: 10,
+                    textStyle: {
+                        color: '#64748B'
+                    }
+                },
+                grid: {
+                    left: '3%',
+                    right: '4%',
+                    bottom: '15%',
+                    containLabel: true
+                },
+                xAxis: {
+                    type: 'category',
+                    boundaryGap: false,
+                    data: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
+                    axisLine: {
+                        lineStyle: {
+                            color: '#E2E8F0'
+                        }
+                    },
+                    axisLabel: {
+                        color: '#64748B'
+                    }
+                },
+                yAxis: {
+                    type: 'value',
+                    axisLine: {
+                        lineStyle: {
+                            color: '#E2E8F0'
+                        }
+                    },
+                    axisLabel: {
+                        color: '#64748B'
+                    },
+                    splitLine: {
+                        lineStyle: {
+                            color: '#F1F5F9'
+                        }
+                    }
+                },
+                series: [
+                    {
+                        name: 'النفايات المُقللة',
+                        type: 'bar',
+                        stack: 'environmental',
+                        data: [15, 22, 18, 25, 30, 28, 35, 32, 38, 42, 45, 50],
+                        itemStyle: {
+                            color: '#6B46C1'
+                        }
+                    },
+                    {
+                        name: 'الطاقة المُوفررة',
+                        type: 'bar',
+                        stack: 'environmental',
+                        data: [8, 12, 10, 15, 18, 16, 20, 18, 22, 25, 28, 30],
+                        itemStyle: {
+                            color: '#8B5CF6'
+                        }
+                    },
+                    {
+                        name: 'CO2 المُقلل',
+                        type: 'line',
+                        data: [5, 8, 7, 10, 12, 11, 14, 13, 16, 18, 20, 22],
+                        lineStyle: {
+                            color: '#10B981',
+                            width: 3
+                        },
+                        itemStyle: {
+                            color: '#10B981'
+                        }
+                    }
+                ]
+            };
+            
+            chart.setOption(option);
+            
+            // Make chart responsive
+            window.addEventListener('resize', () => {
+                chart.resize();
+            });
+        }
+        
+        function showEducationalContent(topic) {
+            let content = '';
+            let title = '';
+            
+            switch(topic) {
+                case 'recycling':
+                    title = 'كيف تبدأ إعادة التدوير؟';
+                    content = `
+                        <div class="space-y-4">
+                            <p class="arabic-text">إعادة التدوير هي عملية تحويل النفايات إلى مواد جديدة يمكن إعادة استخدامها. إليك خطوات بسيطة للبدء:</p>
+                            <ol class="list-decimal mr-6 space-y-2 arabic-text">
+                                <li>افرز النفايات حسب النوع (ورق، بلاستيك، زجاج، معدن)</li>
+                                <li>نظف العناصر قبل إعادة التدوير</li>
+                                <li>اعرف رموز إعادة التدوير على المنتجات</li>
+                                <li>ابحث عن مراكز إعادة التدوير القريبة منك</li>
+                                <li>شارك في برامج إعادة التدوير المجتمعية</li>
+                            </ol>
+                        </div>
+                    `;
+                    break;
+                case 'impact':
+                    title = 'تأثيرك على البيئة';
+                    content = `
+                        <div class="space-y-4">
+                            <p class="arabic-text">كل فرد يمكنه أن يحدث فرقاً كبيراً في حماية البيئة:</p>
+                            <ul class="list-disc mr-6 space-y-2 arabic-text">
+                                <li>تقليل استهلاك الموارد الطبيعية</li>
+                                <li>تقليل الانبعاثات الكربونية</li>
+                                <li>حماية التنوع البيولوجي</li>
+                                <li>الحفاظ على الموارد للأجيال القادمة</li>
+                            </ul>
+                        </div>
+                    `;
+                    break;
+                case 'community':
+                    title = 'بناء مجتمع مستدام';
+                    content = `
+                        <div class="space-y-4">
+                            <p class="arabic-text">معاً يمكننا بناء مجتمع أكثر استدامة:</p>
+                            <ul class="list-disc mr-6 space-y-2 arabic-text">
+                                <li>شارك المعرفة مع الأصدقاء والعائلة</li>
+                                <li>انظم إلى مجموعات المجتمع المحلية</li>
+                                <li>نظم فعاليات التوعية البيئية</li>
+                                <li>ادعم المنتجات والشركات المستدامة</li>
+                            </ul>
+                        </div>
+                    `;
+                    break;
+            }
+            
+            const modal = window.WinWinPlatform.createModal(`
+                <div class="text-right">
+                    <h2 class="text-2xl font-bold mb-6 text-purple-600 arabic-text">${title}</h2>
+                    ${content}
+                    <button onclick="this.closest('.fixed').remove()" class="mt-6 bg-purple-600 text-white px-6 py-2 rounded-lg arabic-text">
+                        فهمت
+                    </button>
+                </div>
+            `);
+            
+            document.body.appendChild(modal);
+        }
+        
+        // Initialize scroll animations
+        document.addEventListener('DOMContentLoaded', function() {
+            const revealElements = document.querySelectorAll('.reveal');
+            
+            const revealObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                    }
+                });
+            }, {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            });
+            
+            revealElements.forEach(element => {
+                revealObserver.observe(element);
+            });
+        });
+    </script>
+	<script>
+    // Mobile Menu Functionality
+    document.addEventListener('DOMContentLoaded', function() {
+        const mobileMenuButton = document.getElementById('mobileMenuButton');
+        const closeMobileMenu = document.getElementById('closeMobileMenu');
+        const mobileMenu = document.getElementById('mobileMenu');
+        const mobileMenuOverlay = document.getElementById('mobileMenuOverlay');
+        const hamburger = document.querySelector('.hamburger');
+        
+        function toggleMobileMenu() {
+            mobileMenu.classList.toggle('open');
+            mobileMenuOverlay.classList.toggle('active');
+            hamburger.classList.toggle('active');
+            document.body.style.overflow = mobileMenu.classList.contains('open') ? 'hidden' : '';
+        }
+        
+        mobileMenuButton.addEventListener('click', toggleMobileMenu);
+        closeMobileMenu.addEventListener('click', toggleMobileMenu);
+        mobileMenuOverlay.addEventListener('click', toggleMobileMenu);
+        
+        // Close menu when clicking on links (optional)
+        const mobileLinks = mobileMenu.querySelectorAll('a');
+        mobileLinks.forEach(link => {
+            link.addEventListener('click', toggleMobileMenu);
+        });
+        
+        // Handle window resize
+        window.addEventListener('resize', function() {
+            if (window.innerWidth >= 768) {
+                mobileMenu.classList.remove('open');
+                mobileMenuOverlay.classList.remove('active');
+                hamburger.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        });
+    });
+</script>
+</body>
+</html>
